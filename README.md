@@ -27,9 +27,10 @@ on it.
    attribution, linking to https://sanskrit.uohyd.ac.in/scl/.
 3. **Permission.** Prof. Amba Kulkarni granted full permission to render
    these books (14 November 2026), including rendering other Samsaadhanii
-   books as well. At her suggestion, relations containing द्योतक will be
+   books as well. At her suggestion, relations containing द्योतक are
    grayed in the graphs (presentation only, source data unchanged) —
-   counted (92 words across 84 sentences) but not yet applied.
+   applied and verified live 19 November 2026: 91 words across 83
+   sentences.
 4. **Non-commercial, open source.** The author intends this project to stay
    non-commercial and open source. No license file has been added yet — ask
    the author before redistributing.
@@ -274,10 +275,10 @@ and silent, so the app still works from disk).
 - **New exercise types.** Follow `buildStep` (tile builder) and `mcqStep`
   (meaning check): a step builder returns the step's HTML and wiring, and
   `PRACTICE_STEPS` shows how steps compose into a practice round.
-- **Gray the द्योतक relations.** The commitment is made and the count is
-  known (92 words across 84 sentences). Implementation: in the graph
-  builders, render nodes whose displayed relation contains द्योतक in a
-  muted style — presentation only, source data unchanged.
+- **Gray the द्योतक relations.** Done and verified live 19 November 2026
+  (91 words across 83 sentences). Implementation: in the graph builders,
+  nodes whose displayed relation contains द्योतक render in a muted style
+  — presentation only, source data unchanged.
 - **Sentence audio.** `speak()` already pronounces sentences via
   `speechSynthesis`; it could be extended with per-sentence controls or
   recorded audio (recordings would be new, separately sourced material —
@@ -327,7 +328,7 @@ above).
   FULL ANALYSIS rows open the reader only for the "up next" lesson (all
   analyses are reachable through the lesson tiles); lesson-step badges show
   the source book's chapter labels, which differ from the unit numbering.
-- द्योतक graying is committed and counted but not yet applied.
+- द्योतक graying is applied and verified live (19 November 2026).
 - The lesson overlay scrolls internally on phones for the largest graphs;
   the rest of the app has zero page scroll by design.
 
