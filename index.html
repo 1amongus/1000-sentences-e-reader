@@ -571,6 +571,10 @@ body.in-lesson .mobile-top,body.in-complete .mobile-top{display:none}
 @media (prefers-color-scheme: dark){.sent-no{color:var(--blue)}}
 </style>
 <script>
+// GA4 click tracking (guarded: no-op if GTM/gtag is blocked).
+function trackEvent(name, params) {
+  try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {}
+}
 /* ============ app version, shared mascot, update check ============ */
 var APP_VERSION = 4;
 /* The Ācārya mascot ships as ONE copy of the image: the #mascotMaster <img>
@@ -1069,6 +1073,7 @@ function scrollTopAfterRender(){
   if(window.requestAnimationFrame) requestAnimationFrame(function(){ window.scrollTo(0,0); });
 }
 function startLessonFor(idx){
+  trackEvent("lesson_opened", { unit: Math.floor(idx / 10) + 1, lesson: (idx % 10) + 1 });
   var list=lessonNumbers(idx).map(function(n){ return BY_N[n]; });
   ACTIVE = stepsForLesson(list);
   L = { i:0, hearts:5, phase:'answer', selWord:-1, selChoice:-1, built:[], graded:0, correct:0, taps:0, mode:'lesson', lessonIdx:idx,
