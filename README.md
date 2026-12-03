@@ -24,7 +24,7 @@ on it.
    source has no graph, the app draws one from the relation data and says
    so; where analysis is absent, nothing is invented to fill the gap.
 2. **Attribute.** The home page is the lessons index plus the Samsaadhanii
-   attribution, linking to https://sanskrit.uohyd.ac.in/scl/.
+   attribution, linking to https://scl.samsaadhanii.in/scl/.
 3. **Permission.** Prof. Amba Kulkarni granted full permission to render
    these books (14 November 2026), including rendering other Samsaadhanii
    books as well. At her suggestion, relations containing द्योतक are
@@ -64,7 +64,7 @@ is how the live site is served).
 - **Mascot art is embedded.** The Friendly Acharya mascot is stored as
   base64 data URIs (`MASCOT_SRC`, four `<img>` tags) — no separate image
   files to deploy.
-- **Progress is saved on this device.** Completed lessons and the next lesson are saved in `localStorage` (key `s1000-progress-v1`) whenever a lesson is completed, so reloading resumes where you left off. Nothing leaves the device — there is no account and no server. Hearts, per-lesson XP and streaks stay session-only. The home screen also has Export / Import / Reset controls for the saved progress.
+- **Progress is saved on this device.** Completed lessons and the next lesson are saved in `localStorage` (key `s1000-progress-v1`) whenever a lesson is completed, so reloading resumes where you left off. Nothing leaves the device — there is no account and no server. Hearts and per-lesson XP stay session-only; the daily streak (lastActiveDate and streak) is saved with the progress. The home screen also has Export / Import / Reset controls for the saved progress.
 - **Responsive, phone-first.** 12 media queries; one sentence per screen
   with a pinned Continue button. Three views: `view-home` (tile index),
   `view-lesson` (the guided lesson), `view-complete` (chapter-complete
@@ -259,7 +259,7 @@ and silent, so the app still works from disk).
 
 ### Ideas with pointers
 
-- **Persist progress.** Done — completed lessons and the next lesson are now saved in `localStorage` (see above); hearts, per-lesson XP and streaks stay session-only.
+- **Persist progress.** Done — completed lessons and the next lesson are now saved in `localStorage` (see above); hearts and per-lesson XP stay session-only; the daily streak is saved with the progress.
 - **Build Quests and Profile.** The sidebar items exist and show "not built
   yet" toasts; the views behind them are unbuilt.
 - **Fix the known issues** (below): the 421/430 pairing, the home-index
@@ -330,7 +330,7 @@ above).
 ## Credits
 
 - Sentence analysis: the Samsaadhanii e-reader, Computational Linguistics
-  Group, University of Hyderabad — https://sanskrit.uohyd.ac.in/scl/ —
+  Group, University of Hyderabad — https://scl.samsaadhanii.in/scl/ —
   developed under the guidance of Prof. Amba Kulkarni. E-reader library:
   https://ereaders.samsaadhanii.in/books/ereaders/
 - Permission to render these books, including other Samsaadhanii books,
