@@ -76,6 +76,9 @@ svg{display:block}
 .btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-d)} .btn.blue:active{box-shadow:0 0 0 var(--blue-d)}
 .btn.ghost{background:var(--card);color:var(--blue);box-shadow:0 4px 0 var(--border);border:2px solid var(--border)}
 .btn.ghost:active{box-shadow:0 0 0 var(--border)}
+.progress-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:13px;color:var(--ink3)}
+.progress-row .btn{padding:6px 12px;font-size:13px}
+.progress-row .progress-note{width:100%}
 .btn:disabled{background:var(--border);color:var(--ink3);box-shadow:0 4px 0 var(--border2);cursor:default;filter:none}
 .btn:disabled:active{transform:none}
 
@@ -505,6 +508,13 @@ body.in-lesson .fab-practice,body.in-complete .fab-practice{display:none}
       <div class="section-head" id="lessonsSection" style="margin-top:26px">
         <h2>Your lessons</h2>
         <button class="btn" id="startNextLesson" style="margin-top:12px">Start the next lesson</button>
+    <div class="progress-row" id="progressRow">
+      <span class="progress-note">Progress is saved on this device only.</span>
+      <button class="btn ghost" id="exportProgressBtn" type="button">Export progress</button>
+      <button class="btn ghost" id="importProgressBtn" type="button">Import progress</button>
+      <button class="btn ghost" id="resetProgressBtn" type="button">Reset progress</button>
+      <input type="file" id="importProgressFile" accept="application/json,.json" style="display:none">
+    </div>
       </div>
       <div id="curriculum"></div>
 
@@ -1371,6 +1381,9 @@ function markPathComplete(){
     next.classList.add('current');
     var nst=next.querySelector('.lt-status'); if(nst) nst.textContent='Up next';
   }
+  doneLessons[L.lessonIdx] = true;
+  currentLessonIdx = firstUndoneLesson();
+  saveProgress();
 }
 
 
@@ -1399,10 +1412,22 @@ var UNITS = [
 ];
 function lessonRange(li){ var ns=lessonNumbers(li); return ns.length ? [ns[0], ns[ns.length-1]] : [li*5+1, li*5+5]; }
 function lessonState(li){
-  if(li===0) return 'done';
-  if(li===1) return 'current';
+  if(doneLessons[li]) return 'done';
+  if(li===currentLessonIdx) return 'current';
   return 'todo';
 }
+/* ==== Progress saving (localStorage only; progress never leaves the device) ==== */
+var PROGRESS_KEY = 's1000-progress-v1';
+var TOTAL_LESSONS = 200;
+var doneLessons = {0: true};
+var currentLessonIdx = 1;
+function firstUndoneLesson(){ for (var i=0;i<TOTAL_LESSONS;i++){ if(!doneLessons[i]) return i; } return TOTAL_LESSONS; }
+function loadProgress(){ try { var raw = localStorage.getItem(PROGRESS_KEY); if(!raw) return; var p = JSON.parse(raw); if(!p || typeof p !== 'object') return; if (Array.isArray(p.done)) { var clean = {0:true}; for (var i=0;i<p.done.length;i++){ var li = p.done[i]; if (typeof li === 'number' && isFinite(li) && Math.floor(li) === li && li >= 0 && li < TOTAL_LESSONS) clean[li] = true; } doneLessons = clean; } if (typeof p.current === 'number' && isFinite(p.current) && Math.floor(p.current) === p.current && p.current >= 0 && p.current <= TOTAL_LESSONS) { currentLessonIdx = p.current; } else { currentLessonIdx = firstUndoneLesson(); } if (doneLessons[currentLessonIdx]) currentLessonIdx = firstUndoneLesson(); } catch (e) { /* Corrupt or unavailable storage: start fresh. */ } }
+function saveProgress(){ try { var arr = []; for (var k in doneLessons){ if (doneLessons[k]) arr.push(+k); } arr.sort(function(a,b){ return a-b; }); localStorage.setItem(PROGRESS_KEY, JSON.stringify({v:1, done:arr, current:currentLessonIdx, updatedAt:new Date().toISOString()})); } catch (e) { /* Storage unavailable (e.g. private browsing): progress stays in memory only. */ } }
+function exportProgress(){ try { var arr = []; for (var k in doneLessons){ if (doneLessons[k]) arr.push(+k); } arr.sort(function(a,b){ return a-b; }); var blob = new Blob([JSON.stringify({v:1, done:arr, current:currentLessonIdx, updatedAt:new Date().toISOString()}, null, 2)], {type:'application/json'}); var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 's1000-progress.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 0); } catch (e) { alert('Could not export progress on this device.'); } }
+function applyImportedProgress(p){ if(!p || typeof p !== 'object') return false; if (p.done !== undefined && !Array.isArray(p.done)) return false; if (p.current !== undefined && (typeof p.current !== 'number' || !isFinite(p.current) || Math.floor(p.current) !== p.current || p.current < 0 || p.current > TOTAL_LESSONS)) return false; var clean = {0:true}; if (p.done) { for (var i=0;i<p.done.length;i++){ var li = p.done[i]; if (typeof li !== 'number' || !isFinite(li) || Math.floor(li) !== li || li < 0 || li >= TOTAL_LESSONS) return false; clean[li] = true; } } doneLessons = clean; currentLessonIdx = (typeof p.current === 'number') ? p.current : firstUndoneLesson(); if (doneLessons[currentLessonIdx]) currentLessonIdx = firstUndoneLesson(); saveProgress(); renderCurriculum(); return true; }
+function importProgressFile(file){ if(!file) return; var reader = new FileReader(); reader.onload = function(){ try { var p = JSON.parse(reader.result); if (applyImportedProgress(p)) { alert('Progress imported.'); } else { alert('That file does not look like exported 1000 Sentences progress.'); } } catch (e) { alert('That file does not look like exported 1000 Sentences progress.'); } }; reader.onerror = function(){ alert('Could not read that file.'); }; reader.readAsText(file); }
+function resetProgress(){ if(!confirm('Reset all progress? This clears your completed lessons on this device.')) return; doneLessons = {0:true}; currentLessonIdx = 1; try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {} renderCurriculum(); }
 /* Which lesson's sentence panel is open, per unit (0-based lesson index),
    and which units are expanded — both survive the re-render that follows
    tapping a lesson tile, so the reader never loses their place. */
@@ -1492,7 +1517,10 @@ function expandUnit(n){
     if(b) b.setAttribute('aria-expanded','true');
   }
 }
+loadProgress();
 renderCurriculum();
+/* Progress controls wiring (Export / Import / Reset). */
+(function(){ var ex = document.getElementById('exportProgressBtn'); if(ex) ex.addEventListener('click', exportProgress); var im = document.getElementById('importProgressBtn'); if(im) im.addEventListener('click', function(){ var f = document.getElementById('importProgressFile'); if(f) f.click(); }); var fi = document.getElementById('importProgressFile'); if(fi) fi.addEventListener('change', function(){ importProgressFile(fi.files && fi.files[0]); fi.value = ''; }); var rs = document.getElementById('resetProgressBtn'); if(rs) rs.addEventListener('click', resetProgress); })();
 
 
 /* ============ sentence browser ============ */
@@ -1613,7 +1641,7 @@ if(practiceStartBtn) practiceStartBtn.addEventListener('click', function(){ setA
 var fabPracticeBtn=$('#fabPractice');
 if(fabPracticeBtn) fabPracticeBtn.addEventListener('click', function(){ setActiveNav('Practice'); startPractice(); });
 var startNextBtn=$('#startNextLesson');
-if(startNextBtn) startNextBtn.addEventListener('click', function(){ startAnyLesson(1); });
+if(startNextBtn) startNextBtn.addEventListener('click', function(){ startAnyLesson(currentLessonIdx<TOTAL_LESSONS?currentLessonIdx:TOTAL_LESSONS-1); });
 document.querySelectorAll('.navitem').forEach(function(b){
   b.addEventListener('click', function(){
     if(b.getAttribute('data-nav')==='Learn'){ setActiveNav('Learn'); exitLesson(); window.scrollTo({top:0,behavior:'smooth'}); return; }

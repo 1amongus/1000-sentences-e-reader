@@ -64,10 +64,7 @@ is how the live site is served).
 - **Mascot art is embedded.** The Friendly Acharya mascot is stored as
   base64 data URIs (`MASCOT_SRC`, four `<img>` tags) — no separate image
   files to deploy.
-- **No persistence.** The page uses no `localStorage` or `sessionStorage`:
-  lesson progress, XP, hearts, and streak live in memory only, so reloading
-  resets the session. (Adding persistence is a natural first contribution;
-  see below.)
+- **Progress is saved on this device.** Completed lessons and the next lesson are saved in `localStorage` (key `s1000-progress-v1`) whenever a lesson is completed, so reloading resumes where you left off. Nothing leaves the device — there is no account and no server. Hearts, per-lesson XP and streaks stay session-only. The home screen also has Export / Import / Reset controls for the saved progress.
 - **Responsive, phone-first.** 12 media queries; one sentence per screen
   with a pinned Continue button. Three views: `view-home` (tile index),
   `view-lesson` (the guided lesson), `view-complete` (chapter-complete
@@ -262,9 +259,7 @@ and silent, so the app still works from disk).
 
 ### Ideas with pointers
 
-- **Persist progress.** Lesson state, XP, hearts, and streak are plain
-  in-memory variables; saving/restoring them with `localStorage` is a
-  small, contained change.
+- **Persist progress.** Done — completed lessons and the next lesson are now saved in `localStorage` (see above); hearts, per-lesson XP and streaks stay session-only.
 - **Build Quests and Profile.** The sidebar items exist and show "not built
   yet" toasts; the views behind them are unbuilt.
 - **Fix the known issues** (below): the 421/430 pairing, the home-index
@@ -321,7 +316,7 @@ above).
 
 - Complete and live: 20 units, 200 lessons, 996 sentences.
 - Home page: lessons index and attribution only, by design.
-- Progress resets on reload (no persistence yet).
+- Progress is saved on this device in `localStorage` and survives reloads; Export / Import / Reset controls are on the home screen.
 - Quests and Profile sidebar items show "not built yet" toasts.
 - Known issues, noted during the build and awaiting a fix: sentences 421
   and 430 pair two display tokens to the wrong analysis rows; home-index
